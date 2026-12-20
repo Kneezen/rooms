@@ -809,9 +809,9 @@ function pgShow(){
   const p = PG_PHOTOS[PG.photo % PG_PHOTOS.length];
   clearInterval(PG.timer); PG.state = "ready"; PG.found = new Set(); PG.wrong = 0; pgLives(); PG.left = PG.secs;
   $("pgImg").src = IMG[p.img];
-  $("pgCoverQ").textContent = `Team ${PG.turn+1}: What's in the ${p.room}?`;
+  $("pgCoverQ").textContent = `Team ${PG.turn+1}: Choose your time!`;
   $("pgCover").style.display = "flex";
-  $("pgQ").textContent = `What's in the ${p.room}?`;
+  $("pgQ").textContent = "?";
   $("pgResult").innerHTML = ""; $("pgTime").textContent = PG.secs; $("pgTimerBox").classList.remove("low");
   $("pgBarFill").style.transition = "none"; $("pgBarFill").style.width = "100%";
   $("pgPick").classList.add("locked");
@@ -821,6 +821,7 @@ function pgShow(){
 function pgStart(secs, pts){
   if(PG.state !== "ready") return;
   PG.secs = secs; PG.pts = pts; PG.left = secs; $("pgTime").textContent = secs;
+  $("pgQ").textContent = `What's in the ${PG_PHOTOS[PG.photo % PG_PHOTOS.length].room}?`;
   PG.state = "play"; $("pgCover").style.display = "none"; $("pgPick").classList.remove("locked"); SFX.whoosh();
   requestAnimationFrame(()=>{ $("pgBarFill").style.transition = "width 1s linear"; });
   PG.timer = setInterval(()=>{
