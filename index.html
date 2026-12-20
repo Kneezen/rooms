@@ -70,6 +70,10 @@ h1{margin:0 0 6px;font-size:44px;font-weight:900;color:var(--navy);letter-spacin
 @keyframes popIn{0%{transform:scale(0) rotate(-20deg)}100%{transform:scale(1) rotate(0)}}
 /* look and talk */
 #lookHouse .room{cursor:pointer}
+#lookZoom{position:fixed;inset:0;z-index:60;background:rgba(15,20,60,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;cursor:pointer}
+#lookZoom img{max-width:94vw;max-height:78vh;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.4);object-fit:contain}
+#lookZoomName{font-size:44px;font-weight:900;color:#fff}
+#lookZoomClose{font-size:28px;padding:10px 30px}
 #lookHouse .room .label{transform:translateX(-50%) scale(0);opacity:0}
 #lookHouse .room.shown .label{transform:translateX(-50%) scale(1);opacity:1}
 #lookHouse .room .qmark{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:34px;font-weight:900;color:rgba(0,0,0,.35)}
@@ -448,6 +452,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
 </div>
 <button class="big-btn" id="nextPart">Next part ▶</button>
 <button class="big-btn" id="pgNew" style="display:none">🔄 New game</button>
+<div id="lookZoom" style="display:none" onclick="this.style.display='none'"><img id="lookZoomImg" alt=""><div id="lookZoomName"></div><button class="big-btn sun" id="lookZoomClose">✕ Close</button></div>
 <canvas id="confetti"></canvas>
 
 <script>
@@ -569,12 +574,13 @@ $("resetVotes").onclick = ()=>{ document.querySelectorAll(".chip .n").forEach(n=
 
 /* ================= 2 LOOK AND TALK ================= */
 buildHouse($("lookHouse"), "lk");
+function lookZoom(r){ $("lookZoomImg").src = IMG["photo_" + r.dataset.room]; $("lookZoomName").textContent = roomName(r.dataset.room); $("lookZoom").style.display = "flex"; SFX.whoosh(); }
 const SCENE = { bedroom:["wardrobe","chest of drawers","mirror","carpet"], bathroom:["sink","mirror","cupboard"], living:["sofa","armchair","bookcase","carpet","table"], kitchen:["fridge","cooker","sink","cupboard","chairs"], garden:["table","chairs"] };
 document.querySelectorAll("#lookHouse .room").forEach(r=>{
   r.insertAdjacentHTML("afterbegin", `<div class="qmark">?</div>`);
   r.style.backgroundImage = `url(${IMG["photo_" + r.dataset.room]})`;
   r.classList.add("photo");
-  r.onclick = ()=>{ if(r.classList.contains("shown")) return; r.classList.add("shown"); SFX.reveal(); const b = r.getBoundingClientRect(); confetti(b.left + b.width/2, b.top + 30, 40, .8); };
+  r.onclick = ()=>{ if(r.classList.contains("shown")){ lookZoom(r); return; } r.classList.add("shown"); SFX.reveal(); const b = r.getBoundingClientRect(); confetti(b.left + b.width/2, b.top + 30, 40, .8); };
 });
 
 addEventListener("load", fitAll); setTimeout(fitAll, 300);
