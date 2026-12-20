@@ -238,6 +238,11 @@ h1{margin:0 0 6px;font-size:44px;font-weight:900;color:var(--navy);letter-spacin
 .pgChoose{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .pgChoose >*{font-size:32px;font-weight:900;width:230px;padding:16px 10px;border-radius:24px;background:var(--sun);color:var(--navy);box-shadow:0 7px 0 var(--sun2);display:flex;flex-direction:column;align-items:center;gap:4px}
 .pgChoose >* small{font-size:24px;background:#fff;border-radius:999px;padding:2px 14px}
+.pgSetup{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+.pgSetup .rules{font-size:30px;font-weight:900;color:var(--navy)}
+.pgSetup .teams{display:flex;gap:22px}
+.pgSetup .tchoice{font-size:40px;font-weight:900;width:220px;height:160px;border-radius:28px;background:#fff;color:var(--navy);box-shadow:0 8px 0 #c9cde8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.pgSetup .tchoice small{font-size:20px;color:#6b72a3}
 .pgResult{font-size:30px;font-weight:900;min-height:40px}
 .pgOpts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .pgOpts >*{font-size:18px;font-weight:900;padding:6px 14px;border-radius:999px;background:#fff;color:var(--navy);border:3px solid var(--sky)}
@@ -367,7 +372,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
 <!-- 5b -->
 <section id="s-wn">
   <h1>What's in the photo? Photo game!</h1>
-  <div class="pg">
+  <div class="pgSetup" id="pgSetup">
+    <div class="rules">How many teams? Every row of desks is one team.</div>
+    <div class="teams"><button class="tchoice" data-n="4">4 teams<small>Team 1 – 4</small></button><button class="tchoice" data-n="5">5 teams<small>Team 1 – 5</small></button></div>
+  </div>
+  <div class="pg" id="pgMain" style="display:none">
     <div class="pgTop">
       <div class="board" id="pgBoard"></div>
       <div class="pgTimer" id="pgTimerBox"><b id="pgTime">20</b><span>SECONDS</span></div>
@@ -389,7 +398,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
         <div class="pgResult" id="pgResult"></div>
         <button class="big-btn" id="pgNext">Next team ▶</button>
         <button class="big-btn sun" id="pgFinish">🏆 Finish the game</button>
-        <div class="pgOpts" id="pgTeamOpts"><button data-n="4">4 teams</button><button data-n="5" class="on">5 teams</button></div>
+        <button class="big-btn ghost" id="pgNew">New game</button>
       </div>
     </div>
     <div class="pgPick" id="pgPick"></div>
@@ -864,7 +873,8 @@ document.querySelectorAll("#pgPick >*").forEach(b=> b.onclick = ()=>pgTap(b.data
 $("pgFinish").onclick = ()=>{ clearInterval(PG.timer); if(PG.state === "play"){ PG.state = "done"; $("pgPick").classList.add("locked"); } showResults(PG.scores); };
 document.querySelectorAll("#pgChoose >*").forEach(b=> b.onclick = ()=>pgStart(+b.dataset.s, +b.dataset.p));
 $("pgNext").onclick = ()=>{ PG.turn = (PG.turn + 1) % PG.n; PG.photo++; SFX.click(); pgShow(); };
-document.querySelectorAll("#pgTeamOpts >*").forEach(b=> b.onclick = ()=>{ PG.n = +b.dataset.n; PG.scores = Array(PG.n).fill(0); PG.turn = 0; document.querySelectorAll("#pgTeamOpts >*").forEach(x=>x.classList.toggle("on", x===b)); SFX.click(); pgShow(); });
+document.querySelectorAll("#pgSetup .tchoice").forEach(b=> b.onclick = ()=>{ PG.n = +b.dataset.n; PG.scores = Array(PG.n).fill(0); PG.turn = 0; SFX.correct(); $("pgSetup").style.display = "none"; $("pgMain").style.display = "flex"; pgShow(); });
+$("pgNew").onclick = ()=>{ clearInterval(PG.timer); PG.state = "ready"; SFX.click(); $("pgMain").style.display = "none"; $("pgSetup").style.display = "flex"; };
 pgShow();
 
 /* ================= 7 CLOSURE ================= */
