@@ -364,7 +364,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
   <div class="pg">
     <div class="pgTop">
       <div class="board" id="pgBoard"></div>
-      <div class="pgTimer" id="pgTimerBox"><b id="pgTime">30</b><span>SECONDS</span></div>
+      <div class="pgTimer" id="pgTimerBox"><b id="pgTime">20</b><span>SECONDS</span></div>
     </div>
     <div class="banner" id="pgBanner"></div>
     <div class="pgBar"><i id="pgBarFill"></i></div>
@@ -379,10 +379,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
       </div>
       <div class="pgSide">
         <div class="wdQ" id="pgQ" style="font-size:30px;padding:14px 18px"></div>
-        <div class="pgFound">Found<b id="pgCount">0 / 0</b></div>
         <div class="pgResult" id="pgResult"></div>
         <button class="big-btn" id="pgNext">Next team ▶</button>
-        <div class="pgOpts" id="pgTimeOpts"><button data-s="30" class="on">30 s</button><button data-s="45">45 s</button><button data-s="60">60 s</button></div>
+        <div class="pgOpts" id="pgTimeOpts"><button data-s="15">15 s</button><button data-s="20" class="on">20 s</button><button data-s="25">25 s</button></div>
         <div class="pgOpts" id="pgTeamOpts"><button data-n="4">4 teams</button><button data-n="5" class="on">5 teams</button></div>
       </div>
     </div>
@@ -788,7 +787,7 @@ const PG_PHOTOS = [
   {img:"photo_garden", room:"garden", key:["table","chairs","sofa"], ok:[]},
   {img:"photo_bedroom", room:"bedroom", key:["armchair","carpet"], ok:["chest of drawers","table"]}
 ];
-const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:30, left:30, timer:null, state:"ready", found:new Set() };
+const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:20, left:20, timer:null, state:"ready", found:new Set() };
 function pgBoard(){
   $("pgBoard").innerHTML = Array.from({length:PG.n}, (_,i)=>`<div class="team${i===PG.turn?" now":""}" style="background:${TEAMCOL[i]};color:${TEAMHEX[i]}"><span style="color:#fff">Team ${i+1}</span><span class="pts" style="color:#fff">${PG.scores[i]}</span></div>`).join("");
   $("pgBanner").style.background = TEAMCOL[PG.turn];
@@ -801,7 +800,6 @@ function pgShow(){
   $("pgCoverQ").textContent = `Team ${PG.turn+1}: What's in the ${p.room}?`;
   $("pgCover").style.display = "flex";
   $("pgQ").textContent = `What's in the ${p.room}?`;
-  $("pgCount").textContent = `0 / ${p.key.length}`;
   $("pgResult").innerHTML = ""; $("pgTime").textContent = PG.secs; $("pgTimerBox").classList.remove("low");
   $("pgBarFill").style.transition = "none"; $("pgBarFill").style.width = "100%";
   $("pgPick").classList.add("locked");
@@ -825,7 +823,6 @@ function pgTap(item, el){
     if(el.classList.contains("got")) return;
     el.classList.add("got"); SFX.correct();
     if(p.key.includes(item)) PG.found.add(item);
-    $("pgCount").textContent = `${PG.found.size} / ${p.key.length}`;
     if(PG.found.size === p.key.length) pgEnd(true);
   } else {
     el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong"); SFX.wrong();
