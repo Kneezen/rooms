@@ -235,6 +235,9 @@ h1{margin:0 0 6px;font-size:44px;font-weight:900;color:var(--navy);letter-spacin
 .pgLives{font-size:22px;font-weight:900;color:var(--navy);background:#fff;border-radius:18px;padding:10px;box-shadow:0 6px 0 rgba(31,42,122,.12)}
 .pgLives span{display:inline-block;width:38px;height:38px;line-height:38px;border-radius:50%;margin:4px 3px 0;background:#e3e6f5;color:#fff;font-size:22px}
 .pgLives span.used{background:var(--coral)}
+.pgChoose{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.pgChoose >*{font-size:32px;font-weight:900;width:230px;padding:16px 10px;border-radius:24px;background:var(--sun);color:var(--navy);box-shadow:0 7px 0 var(--sun2);display:flex;flex-direction:column;align-items:center;gap:4px}
+.pgChoose >* small{font-size:24px;background:#fff;border-radius:999px;padding:2px 14px}
 .pgResult{font-size:30px;font-weight:900;min-height:40px}
 .pgOpts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .pgOpts >*{font-size:18px;font-weight:900;padding:6px 14px;border-radius:999px;background:#fff;color:var(--navy);border:3px solid var(--sky)}
@@ -322,7 +325,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
   <div id="setup">
     <div class="wsTag">📄 Worksheet time! <b>Part 1</b></div>
   <h1>Team Game: Put the things in the rooms!</h1>
-    <div class="rules">Every row of desks is one team. One student comes to the board and puts <b>one thing</b> in a room.<br>Right room = <span class="pill">+1 point</span> &nbsp; Some things go in two or three rooms!</div>
+    <div class="rules">Every row of desks is one team. One student comes to the board and puts <b>one thing</b> in a room.<br>Right room = <span class="pill">+10 points</span> &nbsp; Some things go in two or three rooms!</div>
     <div class="teams">
       <button class="tchoice" data-n="4">4 teams<small>Team 1 – 4</small></button>
       <button class="tchoice" data-n="5">5 teams<small>Team 1 – 5</small></button>
@@ -376,8 +379,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
         <img id="pgImg" alt="">
         <div class="pgCover" id="pgCover">
           <div class="q" id="pgCoverQ"></div>
-          <div class="rule">Look at the photo and tap the things you can see.<br>Find <b>all</b> the things before the time ends = <span class="pill">+3 points</span><br>Miss one = 0 points. Wrong tap = −3 seconds. 3 wrong taps = 0 points.</div>
-          <button class="big-btn sun" id="pgStart" style="font-size:34px;padding:16px 44px">▶ Start!</button>
+          <div class="rule">Choose your time! Find <b>all</b> the things before the time ends.<br>Miss one = 0 points. Wrong tap = −3 seconds. 3 wrong taps = 0 points.</div>
+          <div class="pgChoose" id="pgChoose"><button data-s="25" data-p="10">25 seconds<small>10 points</small></button><button data-s="20" data-p="20">20 seconds<small>20 points</small></button><button data-s="15" data-p="30">15 seconds<small>30 points</small></button></div>
         </div>
       </div>
       <div class="pgSide">
@@ -385,7 +388,6 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
         <div class="pgLives" id="pgLives"></div>
         <div class="pgResult" id="pgResult"></div>
         <button class="big-btn" id="pgNext">Next team ▶</button>
-        <div class="pgOpts" id="pgTimeOpts"><button data-s="15">15 s</button><button data-s="20" class="on">20 s</button><button data-s="25">25 s</button></div>
         <div class="pgOpts" id="pgTeamOpts"><button data-n="4">4 teams</button><button data-n="5" class="on">5 teams</button></div>
       </div>
     </div>
@@ -660,10 +662,10 @@ function endDrag(e){
     r.classList.add("good");
     card.querySelector(".dots").innerHTML = G.placed[item].map(()=>"<i></i>").join("");
     if(G.placed[item].length === FITS[item].length) card.classList.add("done");
-    const t = G.turn; G.scores[t]++;
+    const t = G.turn; G.scores[t] += 10;
     SFX.correct(); setTimeout(SFX.coin, 250);
     confetti(e.clientX, e.clientY, 70);
-    floatText("+1", e.clientX, e.clientY);
+    floatText("+10", e.clientX, e.clientY);
     toast(`Yes! ${cap(aWord(item))} in the ${rn}!`, true);
     nextTurn();
     const p = $("pts"+t); if(p){ p.classList.add("bump"); }
@@ -791,7 +793,7 @@ const PG_PHOTOS = [
   {img:"photo_garden", room:"garden", key:["table","chairs","sofa"], ok:[]},
   {img:"photo_bedroom", room:"bedroom", key:["armchair","carpet"], ok:["chest of drawers","table"]}
 ];
-const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:20, left:20, timer:null, state:"ready", found:new Set(), wrong:0 };
+const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:20, left:20, pts:20, timer:null, state:"ready", found:new Set(), wrong:0 };
 const PG_PENALTY = 3, PG_MAXWRONG = 3;
 function pgLives(){ $("pgLives").innerHTML = `Wrong taps<br>${Array.from({length:PG_MAXWRONG},(_,i)=>`<span class="${i<PG.wrong?"used":""}">✗</span>`).join("")}`; }
 function pgBoard(){
@@ -812,8 +814,9 @@ function pgShow(){
   document.querySelectorAll("#pgPick >*").forEach(c=>c.classList.remove("got","wrong","missed"));
   pgBoard();
 }
-function pgStart(){
+function pgStart(secs, pts){
   if(PG.state !== "ready") return;
+  PG.secs = secs; PG.pts = pts; PG.left = secs; $("pgTime").textContent = secs;
   PG.state = "play"; $("pgCover").style.display = "none"; $("pgPick").classList.remove("locked"); SFX.whoosh();
   requestAnimationFrame(()=>{ $("pgBarFill").style.transition = "width 1s linear"; });
   PG.timer = setInterval(()=>{
@@ -843,8 +846,8 @@ function pgEnd(won, tooMany){
   clearInterval(PG.timer); PG.state = "done"; $("pgPick").classList.add("locked"); $("pgTimerBox").classList.remove("low");
   const p = PG_PHOTOS[PG.photo % PG_PHOTOS.length];
   if(won){
-    PG.scores[PG.turn] += 3; pgBoard(); SFX.fanfare(); rain(160);
-    $("pgResult").innerHTML = `<span style="color:#079b74">All found! +3 points!</span>`;
+    PG.scores[PG.turn] += PG.pts; pgBoard(); SFX.fanfare(); rain(160);
+    $("pgResult").innerHTML = `<span style="color:#079b74">All found! +${PG.pts} points!</span>`;
   } else {
     SFX.wrong();
     document.querySelectorAll("#pgPick >*").forEach(c=>{ if(p.key.includes(c.dataset.item) && !PG.found.has(c.dataset.item)) c.classList.add("missed"); });
@@ -853,9 +856,8 @@ function pgEnd(won, tooMany){
 }
 $("pgPick").innerHTML = ORDER.map(k=>`<button data-item="${k}">${pic(k)}${k}</button>`).join("");
 document.querySelectorAll("#pgPick >*").forEach(b=> b.onclick = ()=>pgTap(b.dataset.item, b));
-$("pgStart").onclick = pgStart;
+document.querySelectorAll("#pgChoose >*").forEach(b=> b.onclick = ()=>pgStart(+b.dataset.s, +b.dataset.p));
 $("pgNext").onclick = ()=>{ PG.turn = (PG.turn + 1) % PG.n; PG.photo++; SFX.click(); pgShow(); };
-document.querySelectorAll("#pgTimeOpts >*").forEach(b=> b.onclick = ()=>{ PG.secs = +b.dataset.s; document.querySelectorAll("#pgTimeOpts >*").forEach(x=>x.classList.toggle("on", x===b)); SFX.click(); if(PG.state !== "play") pgShow(); });
 document.querySelectorAll("#pgTeamOpts >*").forEach(b=> b.onclick = ()=>{ PG.n = +b.dataset.n; PG.scores = Array(PG.n).fill(0); PG.turn = 0; document.querySelectorAll("#pgTeamOpts >*").forEach(x=>x.classList.toggle("on", x===b)); SFX.click(); pgShow(); });
 pgShow();
 
