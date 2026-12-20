@@ -714,7 +714,7 @@ $("wyPrev").onclick = ()=>{ yi = (yi-1+WY.length) % WY.length; SFX.click(); rend
 renderWY();
 
 /* ================= WHAT IS IT? (clues from the lesson plan) ================= */
-const WI = [["You can sit on this.","chairs","chair"],["You can see yourself in this.","mirror"],["You can keep food in this.","fridge"],["You can put your clothes in this.","wardrobe"],
+const WI = [["You can sit on this.",["chairs","sofa","armchair"],["chair","sofa","armchair"]],["You can see yourself in this.","mirror"],["You can keep food in this.","fridge"],["You can put your clothes in this.","wardrobe"],
   ["You can cook dinner on this.","cooker"],["You can wash the dishes in this.","sink"],["You can eat dinner at this.","table"],["It is a big, soft chair.","armchair"],
   ["Three people can sit on this in the living room.","sofa"],["You can keep your books in this.","bookcase"],["You can put plates and cups in this.","cupboard"],
   ["It has drawers. You can put your socks in it.","chest of drawers"],["It is on the floor. You can walk on it.","carpet"],["They are on the wall. You can put small things on them.","shelves"]];
@@ -725,7 +725,14 @@ function renderWI(){
 }
 $("wiShow").onclick = ()=>{
   const a = $("wiAns"); if(a.classList.contains("show")) return;
-  const it = WI[wj][1]; $("wiImg").src = IMG[it]; $("wiWord").textContent = WI[wj][2] || it; a.classList.add("show"); SFX.reveal();
+  const it = WI[wj][1];
+  if(Array.isArray(it)){
+    a.innerHTML = `<div style="display:flex;gap:26px;justify-content:center">${it.map((k,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div class="pic" style="width:220px;height:170px"><img src="${IMG[k]}" alt=""></div><div class="w">${WI[wj][2][i]}</div></div>`).join("")}</div>`;
+  } else {
+    a.innerHTML = `<div class="pic"><img id="wiImg" alt=""></div><div class="w" id="wiWord"></div>`;
+    $("wiImg").src = IMG[it]; $("wiWord").textContent = WI[wj][2] || it;
+  }
+  a.classList.add("show"); SFX.reveal();
   const b = a.getBoundingClientRect(); confetti(b.left + b.width/2, b.top + 20, 40, .8);
 };
 $("wiNext").onclick = ()=>{ wj = (wj+1) % WI.length; SFX.click(); renderWI(); };
