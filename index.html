@@ -357,17 +357,6 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
   </div>
 </section>
 
-<!-- 5 -->
-<section id="s-gb">
-  <div class="wsTag">📄 Worksheet time! <b>Part 2</b></div>
-  <h1>Good place or bad place?</h1>
-  <div class="gb">
-    <div class="gbCard" id="gbCard"><div class="pic"><img id="gbImg" alt=""></div><div class="txt" id="gbTxt"></div></div>
-    <div class="gbBtns"><button class="g" id="gbGood">👍 Good</button><button class="b" id="gbBad">👎 Bad</button></div>
-    <div class="result" id="gbResult"></div>
-    <div class="row"><button class="big-btn ghost" id="gbPrev">◀</button><div class="dotsNav" id="gbDots"></div><button class="big-btn" id="gbNext">Next ▶</button></div>
-  </div>
-</section>
 
 <!-- 5b -->
 <section id="s-wn">
@@ -555,7 +544,7 @@ function buildHouse(el, prefix){
 }
 
 /* ================= NAV ================= */
-const SECTIONS = [["s-bq","1 Big Question"],["s-look","2 Look and talk"],["s-words","3 Words"],["s-wi","4 What is it?"],["s-game","5 Team game"],["s-gb","6 Good or bad?"],["s-wn","7 What's in the photo?"],["s-wd","8 What do we do?"],["s-wy","9 Where do you do it?"],["s-close","10 What have we learned?"]];
+const SECTIONS = [["s-bq","1 Big Question"],["s-look","2 Look and talk"],["s-words","3 Words"],["s-wi","4 What is it?"],["s-game","5 Team game"],["s-wn","6 What's in the photo?"],["s-wd","7 What do we do?"],["s-wy","8 Where do you do it?"],["s-close","9 What have we learned?"]];
 $("nextPart").onclick = ()=>{ const cur = document.querySelector("section.on"); const i = SECTIONS.findIndex(s=>s[0]===(cur && cur.id)); if(i >= 0 && i < SECTIONS.length-1){ SFX.whoosh(); show(SECTIONS[i+1][0]); } };
 SECTIONS.forEach(([id,label])=>{ const b = document.createElement("button"); b.textContent = label; b.dataset.id = id; b.onclick = ()=>{ SFX.whoosh(); show(id); }; $("nav").appendChild(b); });
 function show(id){ $("nextPart").style.display = SECTIONS.findIndex(s=>s[0]===id) === SECTIONS.length-1 ? "none" : ""; document.querySelectorAll("section").forEach(s=>s.classList.toggle("on", s.id===id)); document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.id===id)); requestAnimationFrame(fitAll); }
@@ -701,33 +690,6 @@ function showResults(scores){
 }
 $("winClose").onclick = ()=>{ $("winner").classList.remove("show"); SFX.click(); };
 
-/* ================= 5 GOOD OR BAD ================= */
-const GB = [["fridge","kitchen"],["cooker","bedroom"],["wardrobe","bedroom"],["sofa","bathroom"],["sink","bathroom"],["bookcase","garden"],["chairs","garden"],["mirror","bathroom"]];
-let gi = 0; const gbDone = Array(GB.length).fill(false);
-function renderGB(){
-  const [it, rm] = GB[gi];
-  $("gbImg").src = IMG[it]; $("gbTxt").textContent = `${aWord(it)} in the ${roomName(rm)}`;
-  $("gbResult").innerHTML = ""; const c = $("gbCard"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip");
-  $("gbDots").innerHTML = GB.map((_,i)=>`<i class="${i===gi?"on":""} ${gbDone[i]?"ok":""}"></i>`).join("");
-}
-function answerGB(saysGood){
-  const [it, rm] = GB[gi], good = FITS[it].includes(rm);
-  const where = FITS[it].map(roomName).join(" or the ");
-  if(saysGood === good){
-    gbDone[gi] = true; SFX.correct();
-    const b = $("gbCard").getBoundingClientRect(); confetti(b.left + b.width/2, b.top + 20, 60);
-    $("gbResult").innerHTML = good ? `<span style="color:#079b74">✔ Yes! Good place!</span>` : `<span style="color:#079b74">✔ Yes! Bad place! It goes in the ${where}.</span>`;
-    renderDotsOnly();
-  } else {
-    SFX.wrong(); const c = $("gbCard"); c.classList.remove("flip"); c.style.animation = "shake .5s"; setTimeout(()=>c.style.animation = "", 520);
-    $("gbResult").innerHTML = `<span style="color:#e63946">✘ Look again!</span>`;
-  }
-}
-function renderDotsOnly(){ $("gbDots").innerHTML = GB.map((_,i)=>`<i class="${i===gi?"on":""} ${gbDone[i]?"ok":""}"></i>`).join(""); }
-$("gbGood").onclick = ()=>answerGB(true); $("gbBad").onclick = ()=>answerGB(false);
-$("gbNext").onclick = ()=>{ gi = (gi+1) % GB.length; SFX.click(); renderGB(); };
-$("gbPrev").onclick = ()=>{ gi = (gi-1+GB.length) % GB.length; SFX.click(); renderGB(); };
-renderGB();
 
 /* ================= 6 WHAT DO WE DO HERE ================= */
 const WD = [["brush your teeth","living","bathroom"],["sleep","kitchen","bedroom"],["cook dinner","kitchen","kitchen"],["watch TV","bathroom","living"],["talk with friends","living","living"],["play football","bedroom","garden"],["wash your face","bathroom","bathroom"],["take a shower","garden","bathroom"]];
