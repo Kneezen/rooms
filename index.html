@@ -232,6 +232,9 @@ h1{margin:0 0 6px;font-size:44px;font-weight:900;color:var(--navy);letter-spacin
 .pgSide{width:300px;display:flex;flex-direction:column;gap:12px;align-items:stretch;justify-content:center;text-align:center}
 .pgFound{background:#fff;border-radius:20px;padding:12px;box-shadow:0 6px 0 rgba(31,42,122,.12);font-size:22px;font-weight:900;color:var(--navy)}
 .pgFound b{display:block;font-size:46px}
+.pgLives{font-size:22px;font-weight:900;color:var(--navy);background:#fff;border-radius:18px;padding:10px;box-shadow:0 6px 0 rgba(31,42,122,.12)}
+.pgLives span{display:inline-block;width:38px;height:38px;line-height:38px;border-radius:50%;margin:4px 3px 0;background:#e3e6f5;color:#fff;font-size:22px}
+.pgLives span.used{background:var(--coral)}
 .pgResult{font-size:30px;font-weight:900;min-height:40px}
 .pgOpts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .pgOpts >*{font-size:18px;font-weight:900;padding:6px 14px;border-radius:999px;background:#fff;color:var(--navy);border:3px solid var(--sky)}
@@ -373,12 +376,13 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
         <img id="pgImg" alt="">
         <div class="pgCover" id="pgCover">
           <div class="q" id="pgCoverQ"></div>
-          <div class="rule">Look at the photo and tap the things you can see.<br>Find <b>all</b> the things before the time ends = <span class="pill">+3 points</span><br>Miss one = 0 points.</div>
+          <div class="rule">Look at the photo and tap the things you can see.<br>Find <b>all</b> the things before the time ends = <span class="pill">+3 points</span><br>Miss one = 0 points. Wrong tap = −3 seconds. 3 wrong taps = 0 points.</div>
           <button class="big-btn sun" id="pgStart" style="font-size:34px;padding:16px 44px">▶ Start!</button>
         </div>
       </div>
       <div class="pgSide">
         <div class="wdQ" id="pgQ" style="font-size:30px;padding:14px 18px"></div>
+        <div class="pgLives" id="pgLives"></div>
         <div class="pgResult" id="pgResult"></div>
         <button class="big-btn" id="pgNext">Next team ▶</button>
         <div class="pgOpts" id="pgTimeOpts"><button data-s="15">15 s</button><button data-s="20" class="on">20 s</button><button data-s="25">25 s</button></div>
@@ -787,7 +791,9 @@ const PG_PHOTOS = [
   {img:"photo_garden", room:"garden", key:["table","chairs","sofa"], ok:[]},
   {img:"photo_bedroom", room:"bedroom", key:["armchair","carpet"], ok:["chest of drawers","table"]}
 ];
-const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:20, left:20, timer:null, state:"ready", found:new Set() };
+const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:20, left:20, timer:null, state:"ready", found:new Set(), wrong:0 };
+const PG_PENALTY = 3, PG_MAXWRONG = 3;
+function pgLives(){ $("pgLives").innerHTML = `Wrong taps<br>${Array.from({length:PG_MAXWRONG},(_,i)=>`<span class="${i<PG.wrong?"used":""}">✗</span>`).join("")}`; }
 function pgBoard(){
   $("pgBoard").innerHTML = Array.from({length:PG.n}, (_,i)=>`<div class="team${i===PG.turn?" now":""}" style="background:${TEAMCOL[i]};color:${TEAMHEX[i]}"><span style="color:#fff">Team ${i+1}</span><span class="pts" style="color:#fff">${PG.scores[i]}</span></div>`).join("");
   $("pgBanner").style.background = TEAMCOL[PG.turn];
@@ -795,7 +801,7 @@ function pgBoard(){
 }
 function pgShow(){
   const p = PG_PHOTOS[PG.photo % PG_PHOTOS.length];
-  clearInterval(PG.timer); PG.state = "ready"; PG.found = new Set(); PG.left = PG.secs;
+  clearInterval(PG.timer); PG.state = "ready"; PG.found = new Set(); PG.wrong = 0; pgLives(); PG.left = PG.secs;
   $("pgImg").src = IMG[p.img];
   $("pgCoverQ").textContent = `Team ${PG.turn+1}: What's in the ${p.room}?`;
   $("pgCover").style.display = "flex";
@@ -826,10 +832,14 @@ function pgTap(item, el){
     if(PG.found.size === p.key.length) pgEnd(true);
   } else {
     el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong"); SFX.wrong();
-    $("pgResult").innerHTML = `<span style="color:#e63946">No ${item} here!</span>`;
+    PG.wrong++; pgLives();
+    if(PG.wrong >= PG_MAXWRONG){ $("pgResult").innerHTML = ""; pgEnd(false, true); return; }
+    PG.left = Math.max(0, PG.left - PG_PENALTY); $("pgTime").textContent = PG.left; $("pgBarFill").style.width = (PG.left/PG.secs*100) + "%";
+    $("pgResult").innerHTML = `<span style="color:#e63946">No ${item} here! −${PG_PENALTY} seconds</span>`;
+    if(PG.left <= 0) pgEnd(false);
   }
 }
-function pgEnd(won){
+function pgEnd(won, tooMany){
   clearInterval(PG.timer); PG.state = "done"; $("pgPick").classList.add("locked"); $("pgTimerBox").classList.remove("low");
   const p = PG_PHOTOS[PG.photo % PG_PHOTOS.length];
   if(won){
@@ -838,7 +848,7 @@ function pgEnd(won){
   } else {
     SFX.wrong();
     document.querySelectorAll("#pgPick >*").forEach(c=>{ if(p.key.includes(c.dataset.item) && !PG.found.has(c.dataset.item)) c.classList.add("missed"); });
-    $("pgResult").innerHTML = `<span style="color:#e63946">Time's up! 0 points.</span>`;
+    $("pgResult").innerHTML = tooMany ? `<span style="color:#e63946">3 wrong taps! 0 points.</span>` : `<span style="color:#e63946">Time's up! 0 points.</span>`;
   }
 }
 $("pgPick").innerHTML = ORDER.map(k=>`<button data-item="${k}">${pic(k)}${k}</button>`).join("");
