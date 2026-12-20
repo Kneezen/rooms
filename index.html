@@ -378,7 +378,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
         <img id="pgImg" alt="">
         <div class="pgCover" id="pgCover">
           <div class="q" id="pgCoverQ"></div>
-          <div class="rule">Choose your time! Find <b>all</b> the things before the time ends.<br>Miss one = 0 points. Wrong tap = −2 seconds. 3 wrong taps = 0 points.</div>
+          <div class="rule">Choose your time! Find <b>all</b> the things before the time ends.<br>Miss one = 0 points. Wrong tap = −2 seconds. Too many wrong taps = 0 points.</div>
           <div class="pgChoose" id="pgChoose"><button data-s="25" data-p="10">25 seconds<small>10 points</small></button><button data-s="20" data-p="20">20 seconds<small>20 points</small></button><button data-s="15" data-p="30">15 seconds<small>30 points</small></button></div>
         </div>
       </div>
@@ -774,8 +774,10 @@ const PG_PHOTOS = [
   {img:"photo_bedroom", room:"bedroom", key:["armchair","carpet"], ok:["chest of drawers","table"]}
 ];
 const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:20, left:20, pts:20, timer:null, state:"ready", found:new Set(), wrong:0 };
-const PG_PENALTY = 2, PG_MAXWRONG = 3;
-function pgLives(){ $("pgLives").innerHTML = `Wrong taps<br>${Array.from({length:PG_MAXWRONG},(_,i)=>`<span class="${i<PG.wrong?"used":""}">✗</span>`).join("")}`; }
+const PG_PENALTY = 2;
+/* allowed wrong taps = number of things to find in the photo */
+const pgMaxWrong = () => PG_PHOTOS[PG.photo % PG_PHOTOS.length].key.length;
+function pgLives(){ if(PG.state === "ready"){ $("pgLives").style.visibility = "hidden"; $("pgLives").innerHTML = ""; return; } $("pgLives").style.visibility = ""; $("pgLives").innerHTML = `Wrong taps<br>${Array.from({length:pgMaxWrong()},(_,i)=>`<span class="${i<PG.wrong?"used":""}">✗</span>`).join("")}`; }
 function pgBoard(){
   $("pgBoard").innerHTML = Array.from({length:PG.n}, (_,i)=>`<div class="team${i===PG.turn?" now":""}" style="background:${TEAMCOL[i]};color:${TEAMHEX[i]}"><span style="color:#fff">${tn(i)}</span><span class="pts" style="color:#fff">${PG.scores[i]}</span></div>`).join("");
   $("pgBanner").style.background = TEAMCOL[PG.turn];
@@ -797,8 +799,9 @@ function pgShow(){
 function pgStart(secs, pts){
   if(PG.state !== "ready") return;
   PG.secs = secs; PG.pts = pts; PG.left = secs; $("pgTime").textContent = secs;
-  $("pgQ").textContent = `What's in the ${PG_PHOTOS[PG.photo % PG_PHOTOS.length].room}?`;
-  PG.state = "play"; $("pgCover").style.display = "none"; $("pgPick").classList.remove("locked"); SFX.whoosh();
+  const n = pgMaxWrong();
+  $("pgQ").innerHTML = `What's in the ${PG_PHOTOS[PG.photo % PG_PHOTOS.length].room}?<small style="display:block;font-size:24px;color:var(--coral);margin-top:6px">Find ${n} things!</small>`;
+  PG.state = "play"; pgLives(); $("pgCover").style.display = "none"; $("pgPick").classList.remove("locked"); SFX.whoosh();
   requestAnimationFrame(()=>{ $("pgBarFill").style.transition = "width 1s linear"; });
   PG.timer = setInterval(()=>{
     PG.left--; $("pgTime").textContent = PG.left; $("pgBarFill").style.width = (PG.left/PG.secs*100) + "%";
@@ -817,7 +820,7 @@ function pgTap(item, el){
   } else {
     el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong"); SFX.wrong();
     PG.wrong++; pgLives();
-    if(PG.wrong >= PG_MAXWRONG){ $("pgResult").innerHTML = ""; pgEnd(false, true); return; }
+    if(PG.wrong >= pgMaxWrong()){ $("pgResult").innerHTML = ""; pgEnd(false, true); return; }
     PG.left = Math.max(0, PG.left - PG_PENALTY); $("pgTime").textContent = PG.left; $("pgBarFill").style.width = (PG.left/PG.secs*100) + "%";
     $("pgResult").innerHTML = `<span style="color:#e63946">No ${item} here! −${PG_PENALTY} seconds</span>`;
     if(PG.left <= 0) pgEnd(false);
@@ -832,7 +835,7 @@ function pgEnd(won, tooMany){
   } else {
     SFX.wrong();
     document.querySelectorAll("#pgPick >*").forEach(c=>{ if(p.key.includes(c.dataset.item) && !PG.found.has(c.dataset.item)) c.classList.add("missed"); });
-    $("pgResult").innerHTML = tooMany ? `<span style="color:#e63946">3 wrong taps! 0 points.</span>` : `<span style="color:#e63946">Time's up! 0 points.</span>`;
+    $("pgResult").innerHTML = tooMany ? `<span style="color:#e63946">Too many wrong taps! 0 points.</span>` : `<span style="color:#e63946">Time's up! 0 points.</span>`;
   }
 }
 $("pgPick").innerHTML = ORDER.map(k=>`<button data-item="${k}">${pic(k)}${k}</button>`).join("");
