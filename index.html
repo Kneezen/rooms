@@ -388,6 +388,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
         <div class="pgLives" id="pgLives"></div>
         <div class="pgResult" id="pgResult"></div>
         <button class="big-btn" id="pgNext">Next team ▶</button>
+        <button class="big-btn sun" id="pgFinish">🏆 Finish the game</button>
         <div class="pgOpts" id="pgTeamOpts"><button data-n="4">4 teams</button><button data-n="5" class="on">5 teams</button></div>
       </div>
     </div>
@@ -680,9 +681,12 @@ function finishGame(){
   if(G.over && $("winner").classList.contains("show")) return;
   if(!G.scores.length) return;
   G.over = true;
-  const best = Math.max(...G.scores), winners = G.scores.map((s,i)=>s===best?i:-1).filter(i=>i>=0);
+  showResults(G.scores);
+}
+function showResults(scores){
+  const best = Math.max(...scores), winners = scores.map((s,i)=>s===best?i:-1).filter(i=>i>=0);
   $("winTitle").textContent = winners.length > 1 ? `It's a tie! Teams ${winners.map(i=>i+1).join(" & ")} win!` : `Team ${winners[0]+1} wins!`;
-  const order = G.scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
+  const order = scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
   $("ranking").innerHTML = order.map((o,k)=>`<div class="rank" style="background:${TEAMHEX[o.i]};height:${120 + (best ? o.s/best : 0)*200}px;animation-delay:${k*.12}s"><b>${o.s}</b>Team ${o.i+1}</div>`).join("");
   $("winner").classList.add("show"); SFX.fanfare(); rain(300); setTimeout(()=>confetti(innerWidth/2, innerHeight/2, 160, 1.4), 400);
 }
@@ -856,6 +860,7 @@ function pgEnd(won, tooMany){
 }
 $("pgPick").innerHTML = ORDER.map(k=>`<button data-item="${k}">${pic(k)}${k}</button>`).join("");
 document.querySelectorAll("#pgPick >*").forEach(b=> b.onclick = ()=>pgTap(b.dataset.item, b));
+$("pgFinish").onclick = ()=>{ clearInterval(PG.timer); if(PG.state === "play"){ PG.state = "done"; $("pgPick").classList.add("locked"); } showResults(PG.scores); };
 document.querySelectorAll("#pgChoose >*").forEach(b=> b.onclick = ()=>pgStart(+b.dataset.s, +b.dataset.p));
 $("pgNext").onclick = ()=>{ PG.turn = (PG.turn + 1) % PG.n; PG.photo++; SFX.click(); pgShow(); };
 document.querySelectorAll("#pgTeamOpts >*").forEach(b=> b.onclick = ()=>{ PG.n = +b.dataset.n; PG.scores = Array(PG.n).fill(0); PG.turn = 0; document.querySelectorAll("#pgTeamOpts >*").forEach(x=>x.classList.toggle("on", x===b)); SFX.click(); pgShow(); });
