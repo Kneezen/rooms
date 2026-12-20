@@ -767,8 +767,9 @@ const PG_PHOTOS = [
 ];
 const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:20, left:20, pts:20, timer:null, state:"ready", found:new Set(), wrong:0 };
 const PG_PENALTY = 2;
-/* allowed wrong taps = number of things to find in the photo */
-const pgMaxWrong = () => PG_PHOTOS[PG.photo % PG_PHOTOS.length].key.length;
+/* allowed wrong taps = number of things to find in the photo, but never more than 3 */
+const pgCount = () => PG_PHOTOS[PG.photo % PG_PHOTOS.length].key.length;
+const pgMaxWrong = () => Math.min(3, pgCount());
 function pgLives(){ if(PG.state === "ready"){ $("pgLives").style.visibility = "hidden"; $("pgLives").innerHTML = ""; return; } $("pgLives").style.visibility = ""; $("pgLives").innerHTML = `Wrong taps<br>${Array.from({length:pgMaxWrong()},(_,i)=>`<span class="${i<PG.wrong?"used":""}">✗</span>`).join("")}`; }
 function pgBoard(){
   $("pgBoard").innerHTML = Array.from({length:PG.n}, (_,i)=>`<div class="team${i===PG.turn?" now":""}" style="background:${TEAMCOL[i]};color:${TEAMHEX[i]}"><span style="color:#fff">${tn(i)}</span><span class="pts" style="color:#fff">${PG.scores[i]}</span></div>`).join("");
@@ -791,7 +792,7 @@ function pgShow(){
 function pgStart(secs, pts){
   if(PG.state !== "ready") return;
   PG.secs = secs; PG.pts = pts; PG.left = secs; $("pgTime").textContent = secs;
-  const n = pgMaxWrong();
+  const n = pgCount();
   $("pgQ").innerHTML = `What's in the ${PG_PHOTOS[PG.photo % PG_PHOTOS.length].room}?<small style="display:block;font-size:24px;color:var(--coral);margin-top:6px">Find ${n} things!</small>`;
   PG.state = "play"; pgLives(); $("pgCover").style.display = "none"; $("pgPick").classList.remove("locked"); SFX.whoosh();
   requestAnimationFrame(()=>{ $("pgBarFill").style.transition = "width 1s linear"; });
