@@ -474,7 +474,8 @@ const FITS = {
   "wardrobe":["bedroom"], "sink":["kitchen","bathroom"], "table":["kitchen","living","garden"]
 };
 const roomName = id => ROOMS.find(r => r.id === id).name;
-const aWord = w => (w === "shelves" || w === "chairs") ? w : (/^[aeiou]/.test(w) ? "an " : "a ") + w;
+const W = k => k === "chairs" ? "chair" : k;   /* word shown on screen */
+const aWord = w => w === "shelves" ? w : (/^[aeiou]/.test(W(w)) ? "an " : "a ") + W(w);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const $ = id => document.getElementById(id);
 
@@ -565,7 +566,7 @@ function show(id){ $("nextPart").style.display = SECTIONS.findIndex(s=>s[0]===id
 show("s-bq");
 
 /* ================= 1 BIG QUESTION ================= */
-["family","fun","safety","place to sleep","pets","relaxation","big rooms and furniture"].forEach((w,i)=>{
+["family","fun","safety","place to sleep","pets","big rooms and furniture"].forEach((w,i)=>{
   const c = document.createElement("button"); c.className = "chip c"+i; c.innerHTML = `${w}<span class="n">0</span>`;
   c.onclick = e => { const n = c.querySelector(".n"); n.textContent = +n.textContent + 1; n.classList.add("show"); SFX.vote(); const r = c.getBoundingClientRect(); confetti(r.left + r.width/2, r.top, 14, .6); };
   $("chips").appendChild(c);
@@ -588,7 +589,7 @@ addEventListener("load", fitAll); setTimeout(fitAll, 300);
 /* ================= 3 WORDS ================= */
 ORDER.forEach((k,i)=>{
   const d = document.createElement("div"); d.className = "word";
-  d.innerHTML = `<div class="num">${i+1}</div><div class="pic">${pic(k)}</div><div class="w">${k}</div>`;
+  d.innerHTML = `<div class="num">${i+1}</div><div class="pic">${pic(k)}</div><div class="w">${W(k)}</div>`;
   d.onclick = ()=>{ if($("grid").classList.contains("hideWords")){ d.classList.toggle("peek"); SFX.pop(); } else SFX.click(); };
   $("grid").appendChild(d);
 });
@@ -609,7 +610,7 @@ function startGame(){
   $("tray").innerHTML = "";
   ORDER.forEach(k=>{
     const c = document.createElement("div"); c.className = "card"; c.dataset.item = k;
-    c.innerHTML = `<div class="dots"></div><div class="ci">${pic(k)}</div>${k}`;
+    c.innerHTML = `<div class="dots"></div><div class="ci">${pic(k)}</div>${W(k)}`;
     c.addEventListener("pointerdown", startDrag);
     $("tray").appendChild(c);
   });
@@ -827,7 +828,7 @@ function pgTap(item, el){
     PG.wrong++; pgLives();
     if(PG.wrong >= pgMaxWrong()){ $("pgResult").innerHTML = ""; pgEnd(false, true); return; }
     PG.left = Math.max(0, PG.left - PG_PENALTY); $("pgTime").textContent = PG.left; $("pgBarFill").style.width = (PG.left/PG.secs*100) + "%";
-    $("pgResult").innerHTML = `<span style="color:#e63946">No ${item} here! −${PG_PENALTY} seconds</span>`;
+    $("pgResult").innerHTML = `<span style="color:#e63946">No ${W(item)} here! −${PG_PENALTY} seconds</span>`;
     if(PG.left <= 0) pgEnd(false);
   }
 }
@@ -843,7 +844,7 @@ function pgEnd(won, tooMany){
     $("pgResult").innerHTML = tooMany ? `<span style="color:#e63946">Too many wrong taps! 0 points.</span>` : `<span style="color:#e63946">Time's up! 0 points.</span>`;
   }
 }
-$("pgPick").innerHTML = ORDER.map(k=>`<button data-item="${k}">${pic(k)}${k}</button>`).join("");
+$("pgPick").innerHTML = ORDER.map(k=>`<button data-item="${k}">${pic(k)}${W(k)}</button>`).join("");
 document.querySelectorAll("#pgPick >*").forEach(b=> b.onclick = ()=>pgTap(b.dataset.item, b));
 $("pgFinish").onclick = ()=>{ clearInterval(PG.timer); if(PG.state === "play"){ PG.state = "done"; $("pgPick").classList.add("locked"); } showResults(PG.scores); };
 document.querySelectorAll("#pgChoose >*").forEach(b=> b.onclick = ()=>pgStart(+b.dataset.s, +b.dataset.p));
@@ -858,7 +859,7 @@ pgShow();
 /* ================= 7 CLOSURE ================= */
 const RCOL = {bedroom:"var(--bed)",bathroom:"var(--bath)",living:"var(--living)",kitchen:"var(--kitchen)",garden:"var(--garden)"};
 $("sum").innerHTML = `<div class="roomsRow">${ROOMS.map(r=>`<span style="background:${RCOL[r.id]}">${r.name}</span>`).join("")}</div>
-  <div class="mini">${ORDER.map(k=>`<div>${pic(k)}<br>${k}</div>`).join("")}</div>`;
+  <div class="mini">${ORDER.map(k=>`<div>${pic(k)}<br>${W(k)}</div>`).join("")}</div>`;
 $("sumBtn").onclick = ()=>{ $("sum").classList.add("show"); $("sumBtn").style.display = "none"; SFX.fanfare(); rain(200); setTimeout(()=>$("yourTurn").classList.add("show"), 900); };
 </script>
 </body>
