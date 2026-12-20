@@ -377,7 +377,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
         <img id="pgImg" alt="">
         <div class="pgCover" id="pgCover">
           <div class="q" id="pgCoverQ"></div>
-          <div class="rule">Choose your time! Find <b>all</b> the things before the time ends.<br>Miss one = 0 points. Wrong tap = −3 seconds. 3 wrong taps = 0 points.</div>
+          <div class="rule">Choose your time! Find <b>all</b> the things before the time ends.<br>Miss one = 0 points. Wrong tap = −2 seconds. 3 wrong taps = 0 points.</div>
           <div class="pgChoose" id="pgChoose"><button data-s="25" data-p="10">25 seconds<small>10 points</small></button><button data-s="20" data-p="20">20 seconds<small>20 points</small></button><button data-s="15" data-p="30">15 seconds<small>30 points</small></button></div>
         </div>
       </div>
@@ -409,7 +409,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
 
 <!-- 7 -->
 <section id="s-wy">
-  <div class="wsTag">📄 Worksheet time! <b>Part 3</b></div>
+  <div class="wsTag">📄 Worksheet time! <b>Part 2</b></div>
   <h1>Where do you do it?</h1>
   <div class="wy">
     <div class="wyBank"><span>bedroom</span><span>bathroom</span><span>living room</span><span>kitchen</span><span>garden</span></div>
@@ -769,7 +769,7 @@ const PG_PHOTOS = [
   {img:"photo_bedroom", room:"bedroom", key:["armchair","carpet"], ok:["chest of drawers","table"]}
 ];
 const PG = { n:5, scores:[0,0,0,0,0], turn:0, photo:0, secs:20, left:20, pts:20, timer:null, state:"ready", found:new Set(), wrong:0 };
-const PG_PENALTY = 3, PG_MAXWRONG = 3;
+const PG_PENALTY = 2, PG_MAXWRONG = 3;
 function pgLives(){ $("pgLives").innerHTML = `Wrong taps<br>${Array.from({length:PG_MAXWRONG},(_,i)=>`<span class="${i<PG.wrong?"used":""}">✗</span>`).join("")}`; }
 function pgBoard(){
   $("pgBoard").innerHTML = Array.from({length:PG.n}, (_,i)=>`<div class="team${i===PG.turn?" now":""}" style="background:${TEAMCOL[i]};color:${TEAMHEX[i]}"><span style="color:#fff">Team ${i+1}</span><span class="pts" style="color:#fff">${PG.scores[i]}</span></div>`).join("");
